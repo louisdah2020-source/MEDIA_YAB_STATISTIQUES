@@ -38,13 +38,21 @@ function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
 
+    $driver = getenv('DB_DRIVER') ?: 'pgsql';
     $host = getenv('DB_HOST') ?: 'localhost';
     $name = getenv('DB_NAME') ?: 'postgres';
     $user = getenv('DB_USER') ?: 'postgres';
     $pass = getenv('DB_PASS') ?: '';
-    $port = getenv('DB_PORT') ?: '5432';
+    $defaultPort = $driver === 'mysql' ? '3306' : '5432';
+    $port = getenv('DB_PORT') ?: $defaultPort;
 
-    $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
+    if ($driver === 'pgsql') {
+        $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
+    } elseif ($driver === 'mysql') {
+        $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
+    } else {
+        throw new RuntimeException("Pilote de base de données non pris en charge : {$driver}");
+    }
 
     $pdo = new PDO(
         $dsn,

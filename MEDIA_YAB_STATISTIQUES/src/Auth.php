@@ -182,6 +182,28 @@ final class Auth {
             );
             $this->pdo->exec("CREATE INDEX IF NOT EXISTS idx_login_attempts_identifier ON login_attempts(identifier, attempted_at)");
             $this->pdo->exec("CREATE INDEX IF NOT EXISTS idx_login_attempts_success ON login_attempts(success, attempted_at)");
+        } elseif ($driver === 'mysql') {
+            $this->pdo->exec(
+                "CREATE TABLE IF NOT EXISTS login_attempts (
+                    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                    identifier VARCHAR(255) NOT NULL,
+                    success TINYINT(1) NOT NULL DEFAULT 0,
+                    attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                ) ENGINE=InnoDB"
+            );
+            foreach ([
+                'idx_login_attempts_identifier' => 'identifier, attempted_at',
+                'idx_login_attempts_success' => 'success, attempted_at',
+            ] as $indexName => $columns) {
+                $stmt = $this->pdo->prepare(
+                    "SELECT COUNT(*) FROM information_schema.statistics
+                     WHERE table_schema = DATABASE() AND table_name = 'login_attempts' AND index_name = ?"
+                );
+                $stmt->execute([$indexName]);
+                if ((int)$stmt->fetchColumn() === 0) {
+                    $this->pdo->exec("CREATE INDEX {$indexName} ON login_attempts ({$columns})");
+                }
+            }
         } else {
             $this->pdo->exec(
                 "CREATE TABLE IF NOT EXISTS login_attempts (

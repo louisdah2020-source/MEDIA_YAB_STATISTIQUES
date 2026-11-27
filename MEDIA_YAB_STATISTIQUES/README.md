@@ -27,7 +27,7 @@
 1. Installer PHP 8.1+ et Composer.
 2. Exécuter `composer install`.
 3. Importer `database/schema.sql` dans phpMyAdmin.
-4. Configurer les variables DB_HOST, DB_NAME, DB_USER, DB_PASS, APP_SECRET et les variables de sécurité (SESSION_COOKIE_*, LOGIN_*) dans l'environnement PHP (voir `.env.example`). En production, mettre `SESSION_COOKIE_SECURE=1`.
+4. Configurer `DB_DRIVER` (`mysql` ou `pgsql`), DB_HOST, DB_NAME, DB_USER, DB_PASS, APP_SECRET et les variables de sécurité (SESSION_COOKIE_*, LOGIN_*) dans l'environnement PHP (voir `.env.example`). En production, mettre `SESSION_COOKIE_SECURE=1`.
 5. Accéder à `public/setup.php` pour créer le **premier compte administrateur** (username, email, mot de passe min 8 caractères). Cette page est bloquée si un utilisateur existe déjà.
 6. Se connecter via `public/login.php`.
 7. Créer les agents dans `agents` avec un matricule et `normalized_name` correspondant au nom Hermes sans suffixe inutile.
