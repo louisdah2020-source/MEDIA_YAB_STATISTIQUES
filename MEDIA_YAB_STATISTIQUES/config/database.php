@@ -45,9 +45,14 @@ function db(): PDO {
     $pass = getenv('DB_PASS') ?: '';
     $defaultPort = $driver === 'mysql' ? '3306' : '5432';
     $port = getenv('DB_PORT') ?: $defaultPort;
+    $emulatePrepares = getenv('DB_PGSQL_EMULATE_PREPARES') === '1';
+    $sslMode = getenv('DB_PGSQL_SSLMODE') ?: 'require';
 
     if ($driver === 'pgsql') {
-        $dsn = "pgsql:host={$host};port={$port};dbname={$name}";
+        if (!in_array($sslMode, ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)) {
+            throw new RuntimeException('Valeur DB_PGSQL_SSLMODE invalide.');
+        }
+        $dsn = "pgsql:host={$host};port={$port};dbname={$name};sslmode={$sslMode}";
     } elseif ($driver === 'mysql') {
         $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
     } else {
@@ -61,7 +66,7 @@ function db(): PDO {
         [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false
+            PDO::ATTR_EMULATE_PREPARES => $driver === 'pgsql' ? $emulatePrepares : false
         ]
     );
     return $pdo;

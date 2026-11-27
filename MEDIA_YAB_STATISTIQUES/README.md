@@ -27,7 +27,7 @@
 1. Installer PHP 8.1+ et Composer.
 2. Exécuter `composer install`.
 3. Importer `database/schema.sql` dans phpMyAdmin.
-4. Configurer `DB_DRIVER` (`mysql` ou `pgsql`), DB_HOST, DB_NAME, DB_USER, DB_PASS, APP_SECRET et les variables de sécurité (SESSION_COOKIE_*, LOGIN_*) dans l'environnement PHP (voir `.env.example`). En production, mettre `SESSION_COOKIE_SECURE=1`.
+4. Configurer `DB_DRIVER` (`mysql` ou `pgsql`), DB_HOST, DB_NAME, DB_USER, DB_PASS, APP_SECRET et les variables de sécurité (SESSION_COOKIE_*, LOGIN_*) dans l'environnement PHP (voir `.env.example`). Pour Supabase sur Vercel, utiliser l'adresse et l'utilisateur du transaction pooler affichés dans **Supabase → Connect**, ainsi que le port fourni (souvent `6543`), `DB_PGSQL_EMULATE_PREPARES=1` et `DB_PGSQL_SSLMODE=require`. En production, garder `SESSION_COOKIE_SECURE=1`.
 5. Accéder à `public/setup.php` pour créer le **premier compte administrateur** (username, email, mot de passe min 8 caractères). Cette page est bloquée si un utilisateur existe déjà.
 6. Se connecter via `public/login.php`.
 7. Créer les agents dans `agents` avec un matricule et `normalized_name` correspondant au nom Hermes sans suffixe inutile.
@@ -44,6 +44,17 @@ Pour exécuter les tests :
 composer install --dev
 vendor/bin/phpunit
 ```
+
+## Déploiement Supabase + Vercel
+
+Le projet reste une application PHP et se déploie sur Vercel via son runtime Container (bêta), configuré par le `Dockerfile` à la racine.
+
+1. Pour une base neuve, exécuter `supabase/schema.sql` dans le SQL Editor du projet Supabase. Si le schéma principal existe déjà, exécuter `supabase/runtime_tables.sql` pour ajouter le stockage des sessions et des imports temporaires.
+2. Dans Vercel, importer le dépôt Git et sélectionner le preset Container si la détection automatique ne le choisit pas.
+3. Ajouter dans les variables d'environnement Vercel `DB_DRIVER=pgsql`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `DB_PGSQL_EMULATE_PREPARES=1`, `DB_PGSQL_SSLMODE=require`, `APP_SECRET`, et les variables `SESSION_COOKIE_*` / `LOGIN_*`. Récupérer l'hôte et l'utilisateur du pooler avec **Supabase → Connect**. Ne pas mettre les secrets dans `vercel.json` ou dans Git.
+4. Déployer, puis ouvrir `/setup.php` une seule fois pour créer le premier administrateur.
+
+Les sessions PHP et les aperçus d'import sont stockés dans PostgreSQL, pas sur le disque éphémère des instances Vercel. La table `temp_imports` contient brièvement les fichiers Excel importés; ses lignes expirent après une heure.
 
 ## Limites connues de cette version
 Cette livraison est un socle de développement, pas un logiciel prêt à ouvrir aux agents.

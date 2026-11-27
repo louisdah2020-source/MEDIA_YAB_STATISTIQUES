@@ -1,0 +1,10 @@
+.env
+.git
+.github
+.idea
+.vscode
+.phpunit.cache
+tests
+vendor
+storage
+*.log

@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-session_start();
+require_once __DIR__ . '/../config/session.php';
+startAppSession();
 
 // Si déjà connecté, rediriger vers l'import
 if (!empty($_SESSION['user_id'])) {
@@ -9,7 +10,6 @@ if (!empty($_SESSION['user_id'])) {
     exit;
 }
 
-require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../src/Auth.php';
 
 $pdo = db();

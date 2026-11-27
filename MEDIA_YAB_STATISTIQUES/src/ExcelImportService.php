@@ -117,14 +117,21 @@ final class ExcelImportService {
 
         $this->pdo->beginTransaction();
         try {
-            $q=$this->pdo->prepare("INSERT INTO imports
+            $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+            $insertSql = "INSERT INTO imports
               (campaign_id,uploaded_by,original_filename,file_hash,source_filter,period_start,period_end,sheet_name,status,total_agents)
-              VALUES (?,?,?,?,?,?,?,'Recap Mois','validated',?)");
+              VALUES (?,?,?,?,?,?,?,'Recap Mois','validated',?)";
+            if ($driver === 'pgsql') {
+                $insertSql .= ' RETURNING id';
+            }
+            $q=$this->pdo->prepare($insertSql);
             $q->execute([
                 $campaign['id'],$userId,$preview['filename'],$preview['file_hash'],
                 $preview['source_filter'],$preview['period_start'],$preview['period_end'],count($preview['rows'])
             ]);
-            $importId=(int)$this->pdo->lastInsertId();
+            $importId = $driver === 'pgsql'
+                ? (int)$q->fetchColumn()
+                : (int)$this->pdo->lastInsertId();
 
             $fields=['panne','heures_briefs','heures_prod','cu','cu_plus','dp','pa','ind_dp',
               'don_en_ligne','pa_en_ligne','refus','rac','mt_don','mt_pa','cu_h','tx_promesse',

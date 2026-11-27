@@ -4,6 +4,7 @@ declare(strict_types=1);
 $auth = require __DIR__ . '/auth.php';
 $auth->requireAdminOrSupervisor();
 
+require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../src/ExcelImportService.php';
 require_once __DIR__ . '/../src/TempImportStorage.php';
 
@@ -14,9 +15,10 @@ $errors = [];
 $preview = null;
 $confirmToken = null;
 
-$tempDir = __DIR__ . '/../storage/temp';
-$secret = getenv('APP_SECRET') ?: 'dev-secret-change-me-in-production';
-$storage = new TempImportStorage($tempDir, $secret);
+$tempDir = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'media-yab-imports';
+$secret = getenv('APP_SECRET') ?: '';
+$storage = new TempImportStorage($pdo, $tempDir, $secret);
+$storage->cleanup();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {

@@ -153,3 +153,19 @@ CREATE TABLE audit_logs (
  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+
+CREATE TABLE app_sessions (
+ session_id VARCHAR(128) PRIMARY KEY,
+ payload TEXT NOT NULL,
+ expires_at BIGINT NOT NULL,
+ INDEX idx_app_sessions_expiry(expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE temp_imports (
+ token CHAR(64) PRIMARY KEY,
+ payload JSON NOT NULL,
+ signature CHAR(64) NOT NULL,
+ xlsx_data LONGBLOB NOT NULL,
+ expires_at BIGINT NOT NULL,
+ INDEX idx_temp_imports_expiry(expires_at)
+) ENGINE=InnoDB;

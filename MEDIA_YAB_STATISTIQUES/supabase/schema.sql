@@ -150,6 +150,24 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     attempted_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS app_sessions (
+    session_id VARCHAR(128) PRIMARY KEY,
+    payload TEXT NOT NULL,
+    expires_at BIGINT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_app_sessions_expiry ON app_sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS temp_imports (
+    token CHAR(64) PRIMARY KEY,
+    payload JSONB NOT NULL,
+    signature CHAR(64) NOT NULL,
+    xlsx_data BYTEA NOT NULL,
+    expires_at BIGINT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_temp_imports_expiry ON temp_imports(expires_at);
+
 CREATE INDEX IF NOT EXISTS idx_login_attempts_identifier ON login_attempts(identifier, attempted_at);
 CREATE INDEX IF NOT EXISTS idx_login_attempts_success ON login_attempts(success, attempted_at);
 
@@ -163,6 +181,8 @@ ALTER TABLE reporting_deltas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE import_errors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE login_attempts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE app_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE temp_imports ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Campagnes lisibles par tous" ON campaigns
     FOR SELECT USING (status = 'active');
