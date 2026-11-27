@@ -1,18 +1,17 @@
 {
   "version": 2,
   "builds": [
-    { "src": "public/**/*.php", "use": "@vercel/php" },
-    { "src": "api/**/*.php", "use": "@vercel/php" }
+    { "src": "public/**/*.php", "use": "@vercel/php" }
   ],
   "routes": [
-    { "src": "/login", "dest": "/api/login.php" },
-    { "src": "/logout", "dest": "/api/logout.php" },
-    { "src": "/import", "dest": "/api/import.php" },
-    { "src": "/deltas", "dest": "/api/deltas.php" },
-    { "src": "/agents", "dest": "/api/agents.php" },
-    { "src": "/agent-campaigns", "dest": "/api/agent_campaigns.php" },
-    { "src": "/agent-dashboard", "dest": "/api/agent_dashboard.php" },
-    { "src": "/setup", "dest": "/api/setup.php" },
+    { "src": "/login", "dest": "/public/login.php" },
+    { "src": "/logout", "dest": "/public/logout.php" },
+    { "src": "/import", "dest": "/public/import.php" },
+    { "src": "/deltas", "dest": "/public/deltas.php" },
+    { "src": "/agents", "dest": "/public/agents.php" },
+    { "src": "/agent-campaigns", "dest": "/public/agent_campaigns.php" },
+    { "src": "/agent-dashboard", "dest": "/public/agent_dashboard.php" },
+    { "src": "/setup", "dest": "/public/setup.php" },
     { "src": "/(.*)", "dest": "/public/$1.php" }
   ],
   "env": {

@@ -30,7 +30,7 @@ $importsStmt = $pdo->prepare(
      JOIN imports i ON r.import_id = i.id
      JOIN campaigns c ON i.campaign_id = c.id
      WHERE r.agent_id = ?
-     GROUP BY i.id
+     GROUP BY i.id, c.code, i.period_start, i.period_end, i.imported_at, i.status
      ORDER BY i.imported_at DESC
      LIMIT 10"
 );

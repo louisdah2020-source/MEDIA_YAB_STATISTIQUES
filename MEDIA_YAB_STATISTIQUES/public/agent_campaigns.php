@@ -25,7 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'Agent et campagne requis.';
         } else {
             try {
-                $stmt = $pdo->prepare("INSERT IGNORE INTO agent_campaigns (agent_id, campaign_id) VALUES (?, ?)");
+                $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+                $sql = $driver === 'pgsql'
+                    ? "INSERT INTO agent_campaigns (agent_id, campaign_id) VALUES (?, ?) ON CONFLICT (agent_id, campaign_id) DO NOTHING"
+                    : "INSERT OR IGNORE INTO agent_campaigns (agent_id, campaign_id) VALUES (?, ?)";
+                $stmt = $pdo->prepare($sql);
                 $stmt->execute([$agentId, $campaignId]);
                 $message = 'Agent associé à la campagne.';
             } catch (Throwable $e) {

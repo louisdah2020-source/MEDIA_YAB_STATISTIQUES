@@ -84,7 +84,7 @@ final class Auth {
         $stmt = $this->pdo->prepare(
             "SELECT COUNT(*) AS attempts
              FROM login_attempts
-             WHERE identifier = ? AND success = 0
+             WHERE identifier = ? AND success = FALSE
                AND attempted_at > ?"
         );
         $stmt->execute([$identifier, $dateThreshold]);
@@ -110,10 +110,8 @@ final class Auth {
         $stmt = $this->pdo->prepare(
             "SELECT MAX(attempted_at) AS last_attempt
              FROM login_attempts
-             WHERE identifier = ? AND success = 0
-               AND attempted_at > ?
-             ORDER BY attempted_at DESC
-             LIMIT 1"
+             WHERE identifier = ? AND success = FALSE
+               AND attempted_at > ?"
         );
         $stmt->execute([$identifier, $dateThreshold]);
         $row = $stmt->fetch();
@@ -137,7 +135,7 @@ final class Auth {
         $this->ensureLoginAttemptsTable();
 
         $stmt = $this->pdo->prepare(
-            "INSERT INTO login_attempts (identifier, success, attempted_at) VALUES (?, 0, ?)"
+            "INSERT INTO login_attempts (identifier, success, attempted_at) VALUES (?, FALSE, ?)"
         );
         $stmt->execute([$identifier, date('Y-m-d H:i:s')]);
     }
@@ -149,7 +147,7 @@ final class Auth {
         $this->ensureLoginAttemptsTable();
 
         $stmt = $this->pdo->prepare(
-            "DELETE FROM login_attempts WHERE identifier = ? AND success = 0"
+            "DELETE FROM login_attempts WHERE identifier = ? AND success = FALSE"
         );
         $stmt->execute([$identifier]);
     }
@@ -161,7 +159,7 @@ final class Auth {
         $this->ensureLoginAttemptsTable();
 
         $stmt = $this->pdo->prepare(
-            "INSERT INTO login_attempts (identifier, success, attempted_at) VALUES (?, 1, ?)"
+            "INSERT INTO login_attempts (identifier, success, attempted_at) VALUES (?, TRUE, ?)"
         );
         $stmt->execute([$identifier, date('Y-m-d H:i:s')]);
     }
@@ -171,25 +169,30 @@ final class Auth {
      * Compatible MySQL et SQLite.
      */
     private function ensureLoginAttemptsTable(): void {
-        $this->pdo->exec(
-            "CREATE TABLE IF NOT EXISTS login_attempts (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                identifier VARCHAR(255) NOT NULL,
-                success TINYINT(1) NOT NULL DEFAULT 0,
-                attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-            )"
-        );
+        $driver = (string)$this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
 
-        // Créer les index séparément (compatible MySQL et SQLite)
-        try {
+        if ($driver === 'pgsql') {
+            $this->pdo->exec(
+                "CREATE TABLE IF NOT EXISTS login_attempts (
+                    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+                    identifier VARCHAR(255) NOT NULL,
+                    success BOOLEAN NOT NULL DEFAULT FALSE,
+                    attempted_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
+                )"
+            );
+            $this->pdo->exec("CREATE INDEX IF NOT EXISTS idx_login_attempts_identifier ON login_attempts(identifier, attempted_at)");
+            $this->pdo->exec("CREATE INDEX IF NOT EXISTS idx_login_attempts_success ON login_attempts(success, attempted_at)");
+        } else {
+            $this->pdo->exec(
+                "CREATE TABLE IF NOT EXISTS login_attempts (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    identifier VARCHAR(255) NOT NULL,
+                    success INTEGER NOT NULL DEFAULT 0,
+                    attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                )"
+            );
             $this->pdo->exec("CREATE INDEX IF NOT EXISTS idx_identifier_attempted ON login_attempts(identifier, attempted_at)");
-        } catch (\Throwable $e) {
-            // MySQL ne supporte pas IF NOT EXISTS sur CREATE INDEX, ignorer si l'index existe déjà
-        }
-        try {
             $this->pdo->exec("CREATE INDEX IF NOT EXISTS idx_success_attempted ON login_attempts(success, attempted_at)");
-        } catch (\Throwable $e) {
-            // Idem pour MySQL
         }
     }
 
