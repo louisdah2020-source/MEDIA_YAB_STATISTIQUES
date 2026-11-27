@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "public/**/*.php", "use": "@vercel/php" },
+    { "src": "api/**/*.php", "use": "@vercel/php" }
+  ],
+  "routes": [
+    { "src": "/login", "dest": "/api/login.php" },
+    { "src": "/logout", "dest": "/api/logout.php" },
+    { "src": "/import", "dest": "/api/import.php" },
+    { "src": "/deltas", "dest": "/api/deltas.php" },
+    { "src": "/agents", "dest": "/api/agents.php" },
+    { "src": "/agent-campaigns", "dest": "/api/agent_campaigns.php" },
+    { "src": "/agent-dashboard", "dest": "/api/agent_dashboard.php" },
+    { "src": "/setup", "dest": "/api/setup.php" },
+    { "src": "/(.*)", "dest": "/public/$1.php" }
+  ],
+  "env": {
+    "SUPABASE_URL": "https://lffhtllvajyiyunbqlci.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_QunC50RUP8s7CxdBg9eDWg_DKZLFWmJ",
+    "SUPABASE_SERVICE_ROLE_KEY": "@supabase_service_role_key",
+    "DB_HOST": "db.lffhtllvajyiyunbqlci.supabase.co",
+    "DB_PORT": "5432",
+    "DB_NAME": "postgres",
+    "DB_USER": "postgres",
+    "DB_PASS": "@db_password",
+    "APP_SECRET": "@app_secret",
+    "SESSION_COOKIE_SECURE": "1",
+    "SESSION_COOKIE_HTTPONLY": "1",
+    "SESSION_COOKIE_SAMESITE": "Lax",
+    "LOGIN_MAX_ATTEMPTS": "5",
+    "LOGIN_LOCKOUT_MINUTES": "15"
+  }
+}
