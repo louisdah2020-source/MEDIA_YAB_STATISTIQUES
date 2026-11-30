@@ -100,6 +100,12 @@ final class AuthTest extends TestCase {
         $this->assertNull($user);
     }
 
+    public function testNoLockoutRemainingBeforeAttemptLimit(): void {
+        $this->auth->authenticate('testuser', 'wrongpassword');
+
+        $this->assertSame(0, $this->auth->getLockoutRemainingMinutes('testuser'));
+    }
+
     /**
      * @covers \App\Auth::authenticate
      * @covers \App\Auth::isLockedOut

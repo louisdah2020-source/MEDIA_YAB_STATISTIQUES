@@ -105,6 +105,7 @@ final class Auth {
      * Retourne le nombre de minutes restantes avant déverrouillage, ou 0 si pas verrouillé.
      */
     public function getLockoutRemainingMinutes(string $identifier): int {
+        $maxAttempts = (int)($this->securityConfig['max_attempts'] ?? self::MAX_ATTEMPTS_DEFAULT);
         $lockoutMinutes = (int)($this->securityConfig['lockout_minutes'] ?? self::LOCKOUT_MINUTES_DEFAULT);
 
         $this->ensureLoginAttemptsTable();
@@ -112,7 +113,7 @@ final class Auth {
         $dateThreshold = date('Y-m-d H:i:s', strtotime("-{$lockoutMinutes} minutes"));
 
         $stmt = $this->pdo->prepare(
-            "SELECT MAX(attempted_at) AS last_attempt
+            "SELECT COUNT(*) AS attempts, MAX(attempted_at) AS last_attempt
              FROM login_attempts
              WHERE identifier = ? AND success = FALSE
                AND attempted_at > ?"
@@ -120,7 +121,7 @@ final class Auth {
         $stmt->execute([$identifier, $dateThreshold]);
         $row = $stmt->fetch();
 
-        if (!$row || !$row['last_attempt']) {
+        if (!$row || (int)$row['attempts'] < $maxAttempts || !$row['last_attempt']) {
             return 0;
         }
 
