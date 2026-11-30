@@ -22,6 +22,10 @@ final class Auth {
      * Configure les paramètres de session sécurisés (HTTPS, HttpOnly, SameSite, strict mode).
      */
     private function configureSecureSession(): void {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            return;
+        }
+
         $cookieSecure = ($this->securityConfig['cookie_secure'] ?? false) === true;
         $cookieSameSite = $this->securityConfig['cookie_samesite'] ?? 'Lax';
         $cookieHttpOnly = ($this->securityConfig['cookie_httponly'] ?? true) === true;

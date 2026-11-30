@@ -124,6 +124,28 @@ final class AuthTest extends TestCase {
         $this->assertNull($user);
     }
 
+    public function testConstructingAuthWithActiveSessionDoesNotEmitWarnings(): void {
+        $warnings = [];
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            if ($severity === E_WARNING) {
+                $warnings[] = $message;
+            }
+            return true;
+        });
+
+        try {
+            session_start();
+            new Auth($this->pdo, ['cookie_secure' => false]);
+        } finally {
+            restore_error_handler();
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_destroy();
+            }
+        }
+
+        $this->assertSame([], $warnings);
+    }
+
     /**
      * @covers \App\Auth::hasRole
      * @covers \App\Auth::hasAnyRole

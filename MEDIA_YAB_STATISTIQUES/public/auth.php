@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+use App\Auth;
+
 require_once __DIR__ . '/../config/session.php';
 require_once __DIR__ . '/../src/Auth.php';
 
